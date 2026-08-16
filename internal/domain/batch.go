@@ -100,7 +100,7 @@ func (b *Batch) Approve() error {
 		return fmt.Errorf("%w: 当前状态 %s", ErrInvalidStatus, b.Status)
 	}
 	for _, m := range b.Measurements {
-		if m.IsOutOfTolerance() {
+		if m.Round == b.CurrentRound && m.IsOutOfTolerance() {
 			return ErrOutOfTolerance
 		}
 	}
