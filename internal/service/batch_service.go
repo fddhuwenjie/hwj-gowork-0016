@@ -142,7 +142,7 @@ func (s *BatchService) ReworkBatch(batchID string) (domain.Batch, error) {
 
 // ListPendingReview 查询待复核批次。
 func (s *BatchService) ListPendingReview() ([]domain.Batch, error) {
-	return s.repo.ListBatchesByStatus(domain.StatusReadyForReview)
+	return s.repo.ListBatchesByStatus(domain.StatusPendingReview)
 }
 
 // GetBatch 获取批次详情。
