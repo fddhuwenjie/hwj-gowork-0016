@@ -15,10 +15,11 @@ type Measurement struct {
 
 // IsOutOfTolerance 判断测量是否超出容差。
 // 规则：|实测值 - 标准值| > 容差 视为超差。
+// 当差值恰好等于容差时视为合格，可批准放行。
 func (m Measurement) IsOutOfTolerance() bool {
 	diff := m.MeasuredValue - m.StandardValue
 	if diff < 0 {
 		diff = -diff
 	}
-	return diff >= m.Tolerance
+	return diff > m.Tolerance
 }
