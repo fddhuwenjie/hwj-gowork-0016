@@ -76,6 +76,9 @@ func (b *Batch) CompleteMeasuring() error {
 	if b.Status != StatusMeasuring {
 		return fmt.Errorf("%w: 当前状态 %s", ErrInvalidStatus, b.Status)
 	}
+	if len(b.CurrentRoundMeasurements()) == 0 {
+		return ErrNoMeasurements
+	}
 	b.Status = StatusReadyForReview
 	b.UpdatedAt = time.Now()
 	return nil
