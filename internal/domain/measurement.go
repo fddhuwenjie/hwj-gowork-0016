@@ -20,5 +20,5 @@ func (m Measurement) IsOutOfTolerance() bool {
 	if diff < 0 {
 		diff = -diff
 	}
-	return diff >= m.Tolerance
+	return diff > m.Tolerance
 }
