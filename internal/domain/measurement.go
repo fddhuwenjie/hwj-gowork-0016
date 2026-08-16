@@ -4,13 +4,13 @@ import "time"
 
 // Measurement 表示一次色差测量记录。
 type Measurement struct {
-	ID             string    `json:"id"`
-	BatchID        string    `json:"batch_id"`
-	Round          int       `json:"round"`
-	StandardValue  float64   `json:"standard_value"`
-	MeasuredValue  float64   `json:"measured_value"`
-	Tolerance      float64   `json:"tolerance"`
-	CreatedAt      time.Time `json:"created_at"`
+	ID            string    `json:"id"`
+	BatchID       string    `json:"batch_id"`
+	Round         int       `json:"round"`
+	StandardValue float64   `json:"standard_value"`
+	MeasuredValue float64   `json:"measured_value"`
+	Tolerance     float64   `json:"tolerance"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 // IsOutOfTolerance 判断测量是否超出容差。
