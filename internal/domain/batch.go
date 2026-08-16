@@ -72,9 +72,13 @@ func (b *Batch) AddMeasurement(m Measurement) error {
 }
 
 // CompleteMeasuring 完成测量，将状态置为待复核。
+// 门禁：当前轮次至少存在一条测量记录，否则禁止结束测量阶段。
 func (b *Batch) CompleteMeasuring() error {
 	if b.Status != StatusMeasuring {
 		return fmt.Errorf("%w: 当前状态 %s", ErrInvalidStatus, b.Status)
+	}
+	if len(b.CurrentRoundMeasurements()) == 0 {
+		return ErrNoMeasurements
 	}
 	b.Status = StatusReadyForReview
 	b.UpdatedAt = time.Now()

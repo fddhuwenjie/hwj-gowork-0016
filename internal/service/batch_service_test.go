@@ -164,6 +164,34 @@ func TestCannotCompleteRoundWithoutMeasurements(t *testing.T) {
 	if _, err := svc.CompleteMeasuring("B001"); err != domain.ErrNoMeasurements {
 		t.Fatalf("空测量轮次应返回 ErrNoMeasurements，实际 %v", err)
 	}
+	// 确认状态仍为测量中，未进入可提交复核状态。
+	batch, _ := svc.GetBatch("B001")
+	if batch.Status != domain.StatusMeasuring {
+		t.Fatalf("空轮次完成测量不应改变状态，实际 %s", batch.Status)
+	}
+}
+
+// 测试返工后新轮次无新测量仍不能完成测量：门禁按"当前轮次"判定，旧轮次测量不计入。
+func TestCannotCompleteAfterReworkWithoutNewMeasurements(t *testing.T) {
+	svc := setupService()
+	registerBatch(t, svc, "B001", "D001")
+
+	// 第一轮：录入测量并提交复核后退回返工。
+	m1 := domain.Measurement{ID: "M1", StandardValue: 100, MeasuredValue: 104, Tolerance: 5}
+	addMeasureAndSubmit(t, svc, "B001", []domain.Measurement{m1})
+	if _, err := svc.ReworkBatch("B001"); err != nil {
+		t.Fatalf("退回返工失败: %v", err)
+	}
+
+	// 第二轮：未录入任何新测量即尝试完成测量，应被门禁拦截。
+	_, err := svc.CompleteMeasuring("B001")
+	if err != domain.ErrNoMeasurements {
+		t.Fatalf("返工后空轮次应返回 ErrNoMeasurements，实际 %v", err)
+	}
+	batch, _ := svc.GetBatch("B001")
+	if batch.Status != domain.StatusMeasuring {
+		t.Fatalf("空轮次完成测量不应改变状态，实际 %s", batch.Status)
+	}
 }
 
 func TestDuplicateBatchDoesNotOverwriteOriginal(t *testing.T) {
