@@ -84,9 +84,11 @@ func (b *Batch) CompleteMeasuring() error {
 	return nil
 }
 
-// SubmitReview 提交复核，要求必须是待复核状态。
+// SubmitReview 提交复核，要求必须是测量完成（待复核）状态。
+// 每个轮次只能从测量完成状态提交一次；已处于待复核状态时再次提交将被拒绝，
+// 以便调用方识别重复提交。
 func (b *Batch) SubmitReview() error {
-	if b.Status != StatusReadyForReview && b.Status != StatusPendingReview {
+	if b.Status != StatusReadyForReview {
 		return fmt.Errorf("%w: 只有测量完成状态才能提交复核，当前 %s", ErrInvalidStatus, b.Status)
 	}
 	b.Status = StatusPendingReview
